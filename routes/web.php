@@ -28,6 +28,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     
     Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
     Route::post('/pesanan', [PesananController::class, 'store'])->name('pesanan.store');
+    Route::put('/pesanan/{id}', [PesananController::class, 'update'])->name('pesanan.update');
     Route::delete('/pesanan/{id}', [PesananController::class, 'destroy'])->name('pesanan.destroy');
 });
 

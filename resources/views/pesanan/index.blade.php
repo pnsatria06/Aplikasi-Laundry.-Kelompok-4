@@ -157,16 +157,80 @@
                             <td class="px-6 py-4 text-green-500"><i class="fa-solid fa-check-circle"></i> {{ $pesanan->pembayaran }}</td>
                             <td class="px-6 py-4 font-semibold">Rp {{ number_format($pesanan->total, 0, ',', '.') }}</td>
                             <td class="px-6 py-4">
-                                <div class="flex items-center gap-2">
-                                    <button title="Konfirmasi" class="bg-blue-600 text-white p-2 rounded-md text-xs hover:bg-blue-700">
-                                        <i class="fa-solid fa-check"></i>
+                                <div x-data="{ openEdit: false }" class="flex items-center gap-2">
+                                    <div x-show="openEdit" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" style="display: none;">
+                                        <div @click.away="openEdit = false" class="bg-white p-6 rounded-xl shadow-lg w-full max-w-sm">
+                                            <h2 class="text-xl font-bold mb-4">Edit Pesanan {{ $pesanan->pelanggan }}</h2>
+                                            <form action="{{ route('pesanan.update', $pesanan->id) }}" method="POST">
+                                                @csrf
+                                                @method('PUT')
+                                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                    <div class="sm:col-span-2">
+                                                        <label class="block text-sm font-medium text-gray-700">Id Pesanan</label>
+                                                        <input type="text" name="id" value="{{ old('id', $pesanan->id) }}" class="w-full border-gray-300 rounded-lg mt-1" required readonly>
+                                                    </div>
+
+                                                    <div>
+                                                        <label class="block text-sm font-medium text-gray-700">Nama Pelanggan</label>
+                                                        <input type="text" name="pelanggan" value="{{ old('pelanggan', $pesanan->pelanggan) }}" class="w-full border-gray-300 rounded-lg mt-1" required>
+                                                    </div>
+
+                                                    <div>
+                                                        <label class="block text-sm font-medium text-gray-700">Nomor HP</label>
+                                                        <input type="text" name="nomor_hp" value="{{ old('nomor_hp', $pesanan->nomor_hp) }}" class="w-full border-gray-300 rounded-lg mt-1">
+                                                    </div>
+
+                                                    <div>
+                                                        <label class="block text-sm font-medium text-gray-700">Layanan</label>
+                                                        <input type="text" name="layanan" value="{{ old('layanan', $pesanan->layanan) }}" class="w-full border-gray-300 rounded-lg mt-1">
+                                                    </div>
+
+                                                    <div>
+                                                        <label class="block text-sm font-medium text-gray-700">Status</label>
+                                                        <select name="status" class="w-full border-gray-300 rounded-lg mt-1">
+                                                            @foreach(['Baru', 'Sedang Diproses', 'Siap Diambil', 'Selesai'] as $s)
+                                                                <option value="{{ $s }}" {{ (old('status', $pesanan->status) == $s) ? 'selected' : '' }}>{{ $s }}</option>
+                                                            @endforeach
+                                                        </select>
+                                                    </div>
+
+                                                    <div>
+                                                        <label class="block text-sm font-medium text-gray-700">Pembayaran</label>
+                                                        <select name="pembayaran" class="w-full border-gray-300 rounded-lg mt-1">
+                                                            @foreach(['Tunai', 'Debit', 'Transfer', 'QRIS', 'Belum Lunas'] as $p)
+                                                                <option value="{{ $p }}" {{ (old('pembayaran', $pesanan->pembayaran) == $p) ? 'selected' : '' }}>{{ $p }}</option>
+                                                            @endforeach
+                                                        </select>
+                                                    </div>
+
+                                                    <div>
+                                                        <label class="block text-sm font-medium text-gray-700">Total Harga</label>
+                                                        <input type="number" name="total" value="{{ old('total', $pesanan->total) }}" class="w-full border-gray-300 rounded-lg mt-1">
+                                                    </div>
+                                                </div>
+                                                <div class="flex justify-end gap-2 mt-6">
+                                                    <button type="button" @click="openEdit = false" class="px-4 py-2 border rounded-lg">Batal</button>
+                                                    <button type="submit" class="bg-yellow-500 text-white px-4 py-2 rounded-lg">Update</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+
+                                    <button @click="openEdit = true" title="Edit" class="bg-yellow-400 text-white p-2 rounded-md text-xs hover:bg-yellow-500">
+                                        <i class="fa-solid fa-edit"></i>
                                     </button>
-                                    <button title="Whatsapp" class="bg-green-600 text-white p-2 rounded-md text-xs hover:bg-green-700">
+
+                                    <form action="{{ route('pesanan.destroy', $pesanan->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" title="Hapus" class="bg-red-600 text-white p-2 rounded-md text-xs hover:bg-red-700">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+
+                                    <a href="https://wa.me/{{ preg_replace('/[^0-9]/','', $pesanan->nomor_hp) }}?text={{ urlencode('Halo ' . $pesanan->pelanggan . '%0APesanan%20Anda%20(#' . $pesanan->id . '):%20' . $pesanan->layanan) }}" target="_blank" title="Whatsapp" class="bg-green-600 text-white p-2 rounded-md text-xs hover:bg-green-700">
                                         <i class="fa-brands fa-whatsapp"></i>
-                                    </button>
-                                    <button title="Hapus" class="bg-red-600 text-white p-2 rounded-md text-xs hover:bg-red-700">
-                                        <i class="fa-solid fa-trash"></i>
-                                    </button>
+                                    </a>
                                 </div>
                             </td>
                         </tr>

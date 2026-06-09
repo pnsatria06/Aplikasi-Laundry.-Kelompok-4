@@ -37,4 +37,30 @@ class PesananController extends Controller
         return redirect()->route('pesanan.index')->with('success', 'Pesanan berhasil dihapus!');
     }
 
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'pelanggan' => ['required', 'string', 'max:255'],
+            'nomor_hp' => ['nullable', 'string', 'max:50'],
+            'layanan' => ['nullable', 'string', 'max:255'],
+            'status' => ['nullable', 'string', 'max:100'],
+            'pembayaran' => ['nullable', 'string', 'max:100'],
+            'total' => ['nullable', 'numeric'],
+        ]);
+
+        $pesanan = Pesanan::findOrFail($id);
+
+        $pesanan->update([
+            'pelanggan' => $request->pelanggan,
+            'nomor_hp' => $request->nomor_hp,
+            'layanan' => $request->layanan,
+            'status' => $request->status,
+            'pembayaran' => $request->pembayaran,
+            'total' => $request->total,
+        ]);
+
+        return redirect()->route('pesanan.index')->with('success', 'Pesanan berhasil diperbarui!');
+    }
+    
+
 }
